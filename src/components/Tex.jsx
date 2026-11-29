@@ -10,7 +10,7 @@ function TexBase({ tex, children, display = false, className = "", scroll = fals
         displayMode: display,
         throwOnError: false,
         strict: "ignore",
-        output: "htmlAndMathml",
+        output: "html",
         trust: false,
         macros: { "\\d": "\\mathrm{d}" },
       });
@@ -22,7 +22,8 @@ function TexBase({ tex, children, display = false, className = "", scroll = fals
   return (
     <Tag
       className={`${display ? "" : "tex-inline"} ${scroll ? "tex-scroll" : ""} ${className}`}
-      aria-label={label}
+      role="math"
+      aria-label={label ?? source}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

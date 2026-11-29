@@ -1,11 +1,11 @@
-import { useClock } from "../state/ClockContext.jsx";
+import { useClockTime } from "../state/ClockContext.jsx";
 import { fixed } from "../utils/format.js";
 import { MODES } from "../utils/presets.js";
 import Tex from "./Tex.jsx";
 
 /** Laboratory instrument readouts, all from the same clock sample. */
 export default function Readouts({ model }) {
-  const { t } = useClock();
+  const t = useClockTime();
   const q = MODES[model.mode].quantity;
   const s = model.trajectory.at(t);
   const cells = [

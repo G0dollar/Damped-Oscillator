@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ArrowDownRight } from "lucide-react";
 import NotebookPage, { Row, SubHeading } from "../components/NotebookPage.jsx";
 import MarginalNote from "../components/MarginalNote.jsx";
@@ -29,7 +30,7 @@ function Diagnostics({ model, pending }) {
   );
 }
 
-export default function ParametersSection({ mode, params, setParam, applyPreset, solution, page }) {
+function ParametersSection({ mode, params, setParam, applyPreset, solution, page }) {
   const m = MODES[mode];
   const pending = solution.status === "loading";
   return (
@@ -96,3 +97,5 @@ export default function ParametersSection({ mode, params, setParam, applyPreset,
     </NotebookPage>
   );
 }
+
+export default memo(ParametersSection);

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import NotebookPage, { Row, SubHeading } from "../components/NotebookPage.jsx";
 import MarginalNote from "../components/MarginalNote.jsx";
 import EquationBlock from "../components/EquationBlock.jsx";
@@ -5,7 +6,7 @@ import SystemSelector from "../components/SystemSelector.jsx";
 import Tex from "../components/Tex.jsx";
 import { MODES } from "../utils/presets.js";
 
-export default function SystemSection({ mode, onMode, page }) {
+function SystemSection({ mode, onMode, page }) {
   const m = MODES[mode];
   return (
     <NotebookPage
@@ -63,3 +64,5 @@ export default function SystemSection({ mode, onMode, page }) {
     </NotebookPage>
   );
 }
+
+export default memo(SystemSection);

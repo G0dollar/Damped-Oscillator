@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BookOpen, X } from "lucide-react";
 import { pad2 } from "../utils/format.js";
@@ -63,7 +63,7 @@ export function IndexTabs({ active }) {
 }
 
 /** Slim running header: where am I, the index, and backend state. */
-export default function NotebookNavigation({ active, onCover, status }) {
+function NotebookNavigation({ active, onCover, status }) {
   const [open, setOpen] = useState(false);
   const reduce = useReducedMotion();
   const btn = useRef(null);
@@ -82,7 +82,7 @@ export default function NotebookNavigation({ active, onCover, status }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[rgba(60,48,22,0.3)] bg-[rgba(233,228,214,0.94)] backdrop-blur-[3px]" style={{ boxShadow: "0 6px 14px -10px rgba(40,30,10,.5)" }}>
+    <header className="sticky top-0 z-40 border-b border-[rgba(60,48,22,0.3)] bg-[rgba(233,228,214,0.97)]" style={{ boxShadow: "0 6px 14px -10px rgba(40,30,10,.5)" }}>
       <div className="mx-auto flex h-[2.9rem] max-w-[1320px] items-center gap-3 px-3 sm:px-6">
         <button type="button" onClick={onCover} className="eyebrow !tracking-[0.2em] hover:text-[var(--ink)]" aria-label="Close the notebook and return to the cover">
           <span className="hidden sm:inline">Notebook 001 · </span>
@@ -181,3 +181,5 @@ export default function NotebookNavigation({ active, onCover, status }) {
     </header>
   );
 }
+
+export default memo(NotebookNavigation);

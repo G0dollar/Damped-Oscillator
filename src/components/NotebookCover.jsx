@@ -37,7 +37,7 @@ export default function NotebookCover({ onOpen }) {
       className="fixed inset-0 z-[100] overflow-y-auto overflow-x-hidden"
       initial={false}
       exit={reduce ? { opacity: 0, transition: { duration: 0.25 } } : { y: "-104%", transition: { duration: 1.05, ease: [0.65, 0, 0.25, 1] } }}
-      style={{ filter: "drop-shadow(0 30px 40px rgba(30,22,8,.45))" }}
+      style={{ boxShadow: "0 30px 60px rgba(30,22,8,.45)" }}
     >
       <div className="desk flex min-h-full items-start justify-center px-3 py-4 sm:px-8 sm:py-8">
         <div className="sheet w-full max-w-[1120px]">

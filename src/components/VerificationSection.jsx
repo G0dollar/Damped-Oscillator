@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { CheckCircle2, CircleAlert, CircleSlash, GitCompareArrows } from "lucide-react";
 import NotebookPage, { Row, SubHeading } from "./NotebookPage.jsx";
 import MarginalNote from "./MarginalNote.jsx";
@@ -103,7 +103,7 @@ function ComparisonPlot({ model }) {
 }
 
 /** Section 06 — everything displayed here was returned by the backend. */
-export default function VerificationSection({ model, page }) {
+function VerificationSection({ model, page }) {
   const a = model.analysis;
   const v = a?.verification;
   const status = resolveStatus(model);
@@ -243,3 +243,5 @@ export default function VerificationSection({ model, page }) {
     </NotebookPage>
   );
 }
+
+export default memo(VerificationSection);

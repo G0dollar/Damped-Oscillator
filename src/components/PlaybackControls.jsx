@@ -1,12 +1,35 @@
 import { Pause, Play, Repeat, RotateCcw } from "lucide-react";
-import { useClock } from "../state/ClockContext.jsx";
+import { useClockControls, useClockTime } from "../state/ClockContext.jsx";
 import { fixed } from "../utils/format.js";
 
 const SPEEDS = [0.25, 0.5, 1, 2, 4];
 
+/** The time readout + scrubber: the only part of the transport that re-renders every frame. */
+function TimeSlider() {
+  const t = useClockTime();
+  const { duration, seek } = useClockControls();
+  return (
+    <div className="mt-3 flex items-center gap-3">
+      <span className="mono w-[4.6rem] shrink-0 text-right text-[0.82rem]">{fixed(t, 3)} s</span>
+      <input
+        type="range"
+        className="timeline"
+        min={0}
+        max={duration}
+        step={duration / 2000}
+        value={t}
+        onChange={(e) => seek(Number(e.target.value))}
+        aria-label="Time"
+        aria-valuetext={`${fixed(t, 3)} seconds of ${fixed(duration, 3)}`}
+      />
+      <span className="mono w-[4.6rem] shrink-0 text-[0.82rem] text-[var(--graphite)]">{fixed(duration, 2)} s</span>
+    </div>
+  );
+}
+
 /** Understated laboratory transport controls bound to the central clock. */
 export default function PlaybackControls({ label = "Playback" }) {
-  const { t, duration, playing, speed, loop, toggle, reset, seek, setSpeed, setLoop } = useClock();
+  const { playing, speed, loop, toggle, reset, setSpeed, setLoop } = useClockControls();
   return (
     <div role="group" aria-label={label} className="border-y border-[var(--rule)] py-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -29,22 +52,7 @@ export default function PlaybackControls({ label = "Playback" }) {
           ))}
         </div>
       </div>
-
-      <div className="mt-3 flex items-center gap-3">
-        <span className="mono w-[4.6rem] shrink-0 text-right text-[0.82rem]">{fixed(t, 3)} s</span>
-        <input
-          type="range"
-          className="timeline"
-          min={0}
-          max={duration}
-          step={duration / 2000}
-          value={t}
-          onChange={(e) => seek(Number(e.target.value))}
-          aria-label="Time"
-          aria-valuetext={`${fixed(t, 3)} seconds of ${fixed(duration, 3)}`}
-        />
-        <span className="mono w-[4.6rem] shrink-0 text-[0.82rem] text-[var(--graphite)]">{fixed(duration, 2)} s</span>
-      </div>
+      <TimeSlider />
     </div>
   );
 }
