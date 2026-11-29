@@ -1,0 +1,24 @@
+Overdamped
+
+y' = c1 * r1 * e ^ r1t + c2 * r2 * e ^ r2t
+y'' = c1 * r1 ^ 2 * e ^ r1t + c2 * r2 ^ 2 * e ^ r2t
+
+Critical
+
+y' = e ^ rt * (r * (c1 + c2 * t) + c2)
+y'' = r * e ^ rt * (r * (c1 + c2 * t) + c2) + e ^ rt * r * c2
+y'' = r * e ^ rt * (r * (c1 + c2 * t) + 2 * c2)
+
+underdamped
+
+base = c1 * cos(bt) + c2 * sin(bt)
+base' = -c1 * b * sin(bt) + c2 * b * cos(bt)
+
+y' = e ^ at * (a * base + base')
+
+y'' = a * e ^ at * (a * base + base') + e ^ at * (a * base' + base'')
+
+base'' = -c1 * b ^ 2 * cos(bt) - c2 * b ^ 2 * sin(bt) = - b ^ 2 * base
+
+y'' = e ^ at * (a * (a * base + base') + (a * base' - b ^ 2 * base))
+y'' = e ^ at * ((a ^ 2 - b ^ 2) * base + 2 * a * base')

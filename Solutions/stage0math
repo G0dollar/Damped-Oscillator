@@ -1,0 +1,47 @@
+my'' + cy' + ky = 0
+y = e ^ rt
+y' = r * e ^ rt
+y'' = r ^ 2 * e ^ rt
+
+(m * r ^ 2 + c * r + k) * e ^ rt = 0
+m * r ^ 2 + c * r + k = 0 or (e ^ rt = 0 => X)
+
+overdamped 1
+m = 1, c = 5, k = 4, y(0) = 2, y'(0) = -1
+r ^ 2 + 5r + 4 = (r + 1)(r + 4) = 0
+r = -1, -4
+
+overdamped 2
+m = 2, c = 9, k = 4
+2r ^ 2 + 9r + 4 = (2r + 1)(r + 4) = 0
+r = -1 / 2, -4
+
+Critical 1
+m = 1, c = 6, k = 9
+r ^ 2 + 6r + 9 = (r + 3) ^ 2 = 0
+r = -3
+
+Critical 2
+m = 2, c = 4, k = 2
+2r ^ 2 + 4r + 2 = 2(r + 1) ^ 2 = 0
+r = -1
+
+Underdamped 1
+m = 1, c = 2, k = 5
+r ^ 2 + 2r + 5 = (r + 1 + 2i)(r + 1 - 2i) = 0
+r = -1 - 2i, -1 + 2i
+
+Underdamped 2
+m = 2, c = 2, k = 5
+2r ^ 2 + 2r + 5 = (2r + 1 + 3i)(2r + 1 - 3i) / 2 = 0
+r = -1/2 - 3i/2, -1/2 + 3i/2
+
+Undamped
+m = 1, c = 0, k = 4
+r ^ 2 + 4 = (r + 2i)(r - 2i) = 0
+r = -2i, 2i
+
+Zero stiffness
+m = 1, c = 2, k = 0
+r ^ 2 + 2r = r(r + 2) = 0
+r = 0, -2

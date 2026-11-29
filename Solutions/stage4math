@@ -1,0 +1,45 @@
+for fundamental solutions
+
+y1 and y2
+
+W(t) = y1y2' - y1'y2
+
+if W(t) != 0, the two functions are linearly independent
+
+UnderDamped
+
+y1 = e ^ (at) * cos(bt)
+y2 = e ^ (at) * sin(bt)
+
+y1' = a * e ^ (at) * cos(bt) - b * e ^ (at) * sin(bt)
+    = e ^ (at) * (a * cos(bt) - b * sin(bt))
+y2' = a * e ^ (at) * sin(bt) + b * e ^ (at) * cos(bt)
+    = e ^ (at) * (a * sin(bt) + b * cos(bt))
+
+W(t) = y1y2' - y1'y2 = b * e ^ (2at)
+
+Undamped
+
+a = 0
+
+W(t) = b
+
+Critical
+
+y1 = e ^ (rt)
+y2 = t * e ^ (rt)
+
+y1' = r * e ^ (rt)
+y2' = e ^ (rt) + t * r * e ^ (rt) = e ^ (rt) * (1 + r * t)
+
+W(t) = y1y2' - y1'y2 = e ^ (2rt)
+
+OverDamped
+
+y1 = e ^ (r1t)
+y2 = e ^ (r2t)
+
+y1' = r1 * e ^ (r1t)
+y2' = r2 * e ^ (r2t)
+
+W(t) = y1y2' - y1'y2 = (r2 - r2) * e ^ ((r1 + r2)t)
