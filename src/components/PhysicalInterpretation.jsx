@@ -1,3 +1,4 @@
+import { memo } from "react";
 import NotebookPage, { Row, SubHeading } from "./NotebookPage.jsx";
 import MarginalNote from "./MarginalNote.jsx";
 import BackendText from "./BackendText.jsx";
@@ -19,7 +20,7 @@ function Fact({ q, a, basis }) {
 }
 
 /** Section 07 — the discussion. Text comes from the backend's explanations. */
-export default function PhysicalInterpretation({ model, page }) {
+function PhysicalInterpretation({ model, page }) {
   const { steps, analysis: a, mode, params } = model;
   const m = MODES[mode];
   const roots = a?.roots;
@@ -101,3 +102,5 @@ export default function PhysicalInterpretation({ model, page }) {
     </NotebookPage>
   );
 }
+
+export default memo(PhysicalInterpretation);

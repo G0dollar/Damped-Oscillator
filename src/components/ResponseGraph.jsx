@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Move, RotateCcw, Search, Waves } from "lucide-react";
 import PlotCanvas, { axisStyle, INK, PRUSSIAN, VERMILION, GRAPHITE, Plotly } from "./PlotCanvas.jsx";
-import { useClock } from "../state/ClockContext.jsx";
+import { useClockFrame } from "../state/ClockContext.jsx";
 import { MODES } from "../utils/presets.js";
 
 /**
@@ -10,15 +10,15 @@ import { MODES } from "../utils/presets.js";
  * never disagree with the physical model.
  */
 export default function ResponseGraph({ model }) {
-  const { t } = useClock();
+  // No per-frame React re-render: the cursor is placed imperatively from the
+  // clock's rAF loop via useClockFrame below.
   const q = MODES[model.mode].quantity;
   const [showV, setShowV] = useState(false);
   const [dragmode, setDragmode] = useState("zoom");
   const graphRef = useRef(null);
   const lineRef = useRef(null);
   const dotRef = useRef(null);
-  const tRef = useRef(t);
-  tRef.current = t;
+  const tRef = useRef(0);
   const [narrow, setNarrow] = useState(false);
 
   useEffect(() => {
@@ -102,9 +102,11 @@ export default function ResponseGraph({ model }) {
     // `place` closes over the current model; refresh after a model swap
     place();
   }, [place]);
-  useLayoutEffect(() => {
+  // Drive the cursor straight from the clock's rAF loop — zero re-renders.
+  useClockFrame((t) => {
+    tRef.current = t;
     place();
-  }, [t, place]);
+  });
 
   const reset = () => {
     if (graphRef.current) Plotly.relayout(graphRef.current, { "xaxis.autorange": false, "xaxis.range": [0, model.params.end], "yaxis.autorange": true });

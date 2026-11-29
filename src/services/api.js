@@ -6,7 +6,15 @@
 // scripts/export_archive.py).  Responses are tagged with their `source` so the
 // interface can say plainly where numbers came from.
 
-import archive from "../data/archive.json";
+// The recorded archive is ~0.5 MB of JSON.  Loading it as a JSON module would
+// parse it on every visit, even though it is only needed when no backend is
+// reachable — so it is imported lazily as raw text and parsed only on the
+// offline path.
+let archivePromise = null;
+function loadArchive() {
+  if (!archivePromise) archivePromise = import("../data/archive.json?raw").then((m) => JSON.parse(m.default));
+  return archivePromise;
+}
 
 function apiBase() {
   try {
@@ -74,7 +82,9 @@ export async function solve(mode, params, { samples = 601, signal } = {}) {
   throw new ApiError(json.error || `Request failed (${response.status}).`, { status: response.status });
 }
 
-function fromArchive(mode, params, reason) {
+/** Returns a Promise — the archive module is fetched only when this runs. */
+async function fromArchive(mode, params, reason) {
+  const archive = await loadArchive();
   const hit = archive[archiveKey(mode, params)];
   if (hit) return { data: hit, source: "archive", reason };
   throw new ApiError(

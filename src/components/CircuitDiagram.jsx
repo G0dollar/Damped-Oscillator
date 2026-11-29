@@ -74,7 +74,7 @@ export default function CircuitDiagram({
   const cxLoop = 369;
 
   return (
-    <svg viewBox="0 0 800 330" className="block h-auto w-full" role="img" aria-label={title || "Technical drawing of a series RLC circuit with inductor, resistor and capacitor in one loop"} style={{ filter: "url(#ink-rough)" }}>
+    <svg viewBox="0 0 800 330" className="block h-auto w-full" role="img" aria-label={title || "Technical drawing of a series RLC circuit with inductor, resistor and capacitor in one loop"}>
       <title>{title || "Series RLC circuit"}</title>
 
       {/* wires */}

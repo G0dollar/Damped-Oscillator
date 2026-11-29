@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import NotebookPage, { Row } from "./NotebookPage.jsx";
 import DerivationSection from "./DerivationSection.jsx";
 import MatrixVisualization from "./MatrixVisualization.jsx";
@@ -34,7 +34,7 @@ function workings(mode) {
 }
 
 /** Section 05: ten numbered steps, rendered from the backend's walkthrough. */
-export default function DerivationPage({ model, page }) {
+function DerivationPage({ model, page }) {
   const [active, setActive] = useState(1);
   const refs = useRef({});
   const { steps, analysis, mode } = model;
@@ -88,7 +88,7 @@ export default function DerivationPage({ model, page }) {
       ]}
     >
       {/* progress ruler */}
-      <nav aria-label="Derivation progress" className="sticky top-[5rem] xl:top-[3.1rem] z-20 -mx-2 border-y border-[var(--rule)] bg-[rgba(244,240,229,0.92)] px-2 py-1.5 backdrop-blur-[2px]">
+      <nav aria-label="Derivation progress" className="sticky top-[5rem] xl:top-[3.1rem] z-20 -mx-2 border-y border-[var(--rule)] bg-[rgba(244,240,229,0.97)] px-2 py-1.5">
         <ol className="m-0 flex list-none items-center gap-0.5 p-0">
           {steps.map((s, i) => {
             const n = i + 1;
@@ -155,3 +155,5 @@ export default function DerivationPage({ model, page }) {
     </NotebookPage>
   );
 }
+
+export default memo(DerivationPage);

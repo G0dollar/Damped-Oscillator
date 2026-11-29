@@ -2,8 +2,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 // ONE central playback clock.  The diagram, the graph cursor, the readouts and
 // the timeline all read `t` from here — nothing animates on its own.
+//
+// Performance notes:
+//   * `t` changes on every animation frame, so the time context is isolated
+//     from the controls context.  Components that only need play/pause/seek
+//     (or want to register a per-frame callback) no longer re-render 60×/s.
+//   * `useClockFrame(fn)` lets a component react to each frame WITHOUT
+//     re-rendering at all (it receives `t` straight from the rAF loop).
 
-const ClockContext = createContext(null);
+const ControlsContext = createContext(null);
+const TimeContext = createContext(0);
 
 export function ClockProvider({ duration, children }) {
   const [t, setT] = useState(0);
@@ -14,6 +22,7 @@ export function ClockProvider({ duration, children }) {
   const durationRef = useRef(duration);
   const speedRef = useRef(speed);
   const loopRef = useRef(loop);
+  const listenersRef = useRef(new Set());
   durationRef.current = duration;
   speedRef.current = speed;
   loopRef.current = loop;
@@ -21,6 +30,9 @@ export function ClockProvider({ duration, children }) {
   const commit = useCallback((value) => {
     tRef.current = value;
     setT(value);
+    // notify frame subscribers (no React render involved)
+    const listeners = listenersRef.current;
+    if (listeners.size) listeners.forEach((fn) => fn(value));
   }, []);
 
   // keep t within a new duration
@@ -69,16 +81,63 @@ export function ClockProvider({ duration, children }) {
     (value) => commit(Math.min(durationRef.current, Math.max(0, value))),
     [commit]
   );
+  const setSpeedCb = setSpeed;
+  const setLoopCb = setLoop;
 
-  const value = useMemo(
-    () => ({ t, duration, playing, speed, loop, play, pause, toggle, reset, seek, setSpeed, setLoop }),
-    [t, duration, playing, speed, loop, play, pause, toggle, reset, seek]
+  /** Register a per-frame callback. Returns an unsubscribe function. */
+  const subscribe = useCallback((fn) => {
+    listenersRef.current.add(fn);
+    return () => listenersRef.current.delete(fn);
+  }, []);
+
+  const controls = useMemo(
+    () => ({
+      duration,
+      playing,
+      speed,
+      loop,
+      play,
+      pause,
+      toggle,
+      reset,
+      seek,
+      setSpeed: setSpeedCb,
+      setLoop: setLoopCb,
+      subscribe,
+    }),
+    [duration, playing, speed, loop, play, pause, toggle, reset, seek, setSpeedCb, setLoopCb, subscribe]
   );
-  return <ClockContext.Provider value={value}>{children}</ClockContext.Provider>;
+
+  return (
+    <ControlsContext.Provider value={controls}>
+      <TimeContext.Provider value={t}>{children}</TimeContext.Provider>
+    </ControlsContext.Provider>
+  );
 }
 
-export function useClock() {
-  const ctx = useContext(ClockContext);
-  if (!ctx) throw new Error("useClock must be used inside <ClockProvider>");
+/** Controls only — does NOT re-render on every frame. */
+export function useClockControls() {
+  const ctx = useContext(ControlsContext);
+  if (!ctx) throw new Error("useClockControls must be used inside <ClockProvider>");
   return ctx;
+}
+
+/** The current time `t` — re-renders on every frame while playing. */
+export function useClockTime() {
+  return useContext(TimeContext);
+}
+
+/**
+ * Invoke `callback(t)` on every clock tick without re-rendering the component.
+ * The callback is stored in a ref, so it always sees fresh closures.
+ */
+export function useClockFrame(callback) {
+  const controls = useContext(ControlsContext);
+  const ref = useRef(callback);
+  ref.current = callback;
+  const subscribe = controls?.subscribe;
+  useEffect(() => {
+    if (!subscribe) return undefined;
+    return subscribe((t) => ref.current(t));
+  }, [subscribe]);
 }

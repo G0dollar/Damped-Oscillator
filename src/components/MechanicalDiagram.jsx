@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { fixed } from "../utils/format.js";
 
 // Technical drawing of the mass–spring–damper (Plate A).
@@ -44,13 +45,21 @@ export default function MechanicalDiagram({
   const vLen = vMax > 0 ? (v / vMax) * 54 : 0;
   const cx = xm + MASS_W / 2;
 
-  const hatch = [];
-  for (let yy = 56; yy < GROUND_Y - 6; yy += 13) hatch.push(<line key={yy} x1={WALL_X} y1={yy} x2={WALL_X - 15} y2={yy + 11} className="draft-thin" />);
-  const ground = [];
-  for (let xx = 40; xx < 740; xx += 13) ground.push(<line key={xx} x1={xx} y1={GROUND_Y} x2={xx - 10} y2={GROUND_Y + 11} className="draft-thin" />);
+  // Static furniture of the drawing: identical element references let React
+  // bail out of reconciling these ~70 nodes every frame.
+  const hatch = useMemo(() => {
+    const out = [];
+    for (let yy = 56; yy < GROUND_Y - 6; yy += 13) out.push(<line key={yy} x1={WALL_X} y1={yy} x2={WALL_X - 15} y2={yy + 11} className="draft-thin" />);
+    return out;
+  }, []);
+  const ground = useMemo(() => {
+    const out = [];
+    for (let xx = 40; xx < 740; xx += 13) out.push(<line key={xx} x1={xx} y1={GROUND_Y} x2={xx - 10} y2={GROUND_Y + 11} className="draft-thin" />);
+    return out;
+  }, []);
 
   return (
-    <svg viewBox="0 0 800 330" className="block h-auto w-full" role="img" aria-label={title || "Technical drawing of a mass, spring and damper attached to a fixed support"} style={{ filter: "url(#ink-rough)" }}>
+    <svg viewBox="0 0 800 330" className="block h-auto w-full" role="img" aria-label={title || "Technical drawing of a mass, spring and damper attached to a fixed support"}>
       <title>{title || "Mass–spring–damper"}</title>
 
       {/* fixed support and ground */}

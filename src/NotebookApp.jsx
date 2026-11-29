@@ -10,13 +10,13 @@ import SystemSection from "./sections/SystemSection.jsx";
 import ParametersSection from "./sections/ParametersSection.jsx";
 import ExperimentSection from "./sections/ExperimentSection.jsx";
 import ResponseSection from "./sections/ResponseSection.jsx";
-import { ClockProvider, useClock } from "./state/ClockContext.jsx";
+import { ClockProvider, useClockControls } from "./state/ClockContext.jsx";
 import { useSolution } from "./state/useSolution.js";
 import { DEFAULT_PARAMS } from "./utils/presets.js";
 
 /** A new solution always restarts the experiment at t = 0. */
 function ClockSync({ modelId }) {
-  const { seek } = useClock();
+  const { seek } = useClockControls();
   useEffect(() => {
     seek(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -84,10 +84,10 @@ export default function NotebookApp() {
     return { label: "Solver connected", color: "var(--moss)", title: "Responses come from POST /api/solve" };
   }, [solution, model]);
 
-  const returnToCover = () => {
+  const returnToCover = useCallback(() => {
     setOpened(false);
     window.scrollTo({ top: 0 });
-  };
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">

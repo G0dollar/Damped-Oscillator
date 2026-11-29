@@ -1,16 +1,16 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import NotebookPage, { Row } from "../components/NotebookPage.jsx";
 import MarginalNote from "../components/MarginalNote.jsx";
 import SimulationStage from "../components/SimulationStage.jsx";
 import Readouts from "../components/Readouts.jsx";
 import PlaybackControls from "../components/PlaybackControls.jsx";
-import { useClock } from "../state/ClockContext.jsx";
+import { useClockControls, useClockTime } from "../state/ClockContext.jsx";
 import { fixed } from "../utils/format.js";
 import { MODES } from "../utils/presets.js";
 
 function ClockCaption({ model }) {
-  const { t } = useClock();
+  const t = useClockTime();
   const m = MODES[model.mode];
   return (
     <figcaption className="small-caption mt-2">
@@ -19,9 +19,9 @@ function ClockCaption({ model }) {
   );
 }
 
-export default function ExperimentSection({ model, page }) {
+function ExperimentSection({ model, page }) {
   const reduce = useReducedMotion();
-  const clock = useClock();
+  const clock = useClockControls();
   const ref = useRef(null);
   const started = useRef(false);
   const m = MODES[model.mode];
@@ -85,3 +85,5 @@ export default function ExperimentSection({ model, page }) {
     </NotebookPage>
   );
 }
+
+export default memo(ExperimentSection);

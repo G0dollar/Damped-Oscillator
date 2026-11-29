@@ -1,10 +1,11 @@
+import { memo } from "react";
 import NotebookPage, { Row } from "../components/NotebookPage.jsx";
 import MarginalNote from "../components/MarginalNote.jsx";
 import ResponseGraph from "../components/ResponseGraph.jsx";
 import PlaybackControls from "../components/PlaybackControls.jsx";
 import { MODES } from "../utils/presets.js";
 
-export default function ResponseSection({ model, page }) {
+function ResponseSection({ model, page }) {
   const m = MODES[model.mode];
   return (
     <NotebookPage
@@ -34,3 +35,5 @@ export default function ResponseSection({ model, page }) {
     </NotebookPage>
   );
 }
+
+export default memo(ResponseSection);
