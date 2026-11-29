@@ -25,7 +25,20 @@ class AppRouteTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("text/html", response.content_type)
-        self.assertIn(b"Damped Oscillator Unifier", response.data)
+        self.assertIn(b"<title>Damped oscillator</title>", response.data)
+        self.assertIn(
+            b"Solves m y'' + c y' + k y = 0 step by step, as a spring-mass system or a series RLC circuit.",
+            response.data,
+        )
+        self.assertIn(b'<h2 id="examples-heading">Examples</h2>', response.data)
+        for example in (b"overdamped", b"critical", b"underdamped", b"undamped"):
+            with self.subTest(example=example):
+                self.assertIn(b'data-example="' + example + b'"', response.data)
+        self.assertIn(b'id="solution-summary" class="solution-summary" hidden', response.data)
+        self.assertIn(b"<summary>Plot settings</summary>", response.data)
+        for slider_id in (b"start-range", b"end-range", b"samples-range"):
+            with self.subTest(slider_id=slider_id):
+                self.assertNotIn(slider_id, response.data)
         for field in (b'name="m"', b'name="c"', b'name="k"', b'name="y0"', b'name="v0"',
                       b'name="start"', b'name="end"', b'name="samples"'):
             with self.subTest(field=field):

@@ -6,6 +6,8 @@ const resultsSection = document.querySelector("#results");
 const stepList = document.querySelector("#step-list");
 const responsePlot = document.querySelector("#response-plot");
 const resultSummary = document.querySelector("#result-summary");
+const solutionSummary = document.querySelector("#solution-summary");
+const exampleButtons = [...document.querySelectorAll(".example-button")];
 const modeInputs = [...document.querySelectorAll('input[name="model-mode"]')];
 const playToggle = document.querySelector("#play-toggle");
 const animationTime = document.querySelector("#animation-time");
@@ -14,6 +16,13 @@ const visualStatus = document.querySelector("#visual-status");
 const svgNamespace = "http://www.w3.org/2000/svg";
 const animationDuration = 12000;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+const exampleSets = {
+  overdamped: { m: 1, c: 5, k: 4, y0: 2, v0: -1 },
+  critical: { m: 1, c: 6, k: 9, y0: 3, v0: 4 },
+  underdamped: { m: 1, c: 2, k: 5, y0: 3, v0: 4 },
+  undamped: { m: 1, c: 0, k: 4, y0: 3, v0: 4 },
+};
 
 let activeMode = "mechanical";
 let responsePoints = [];
@@ -30,7 +39,7 @@ let electronTrackLength = 0;
 const modeSettings = {
   mechanical: {
     equation: "m y″ + c y′ + ky = 0",
-    title: "Spring–mass system",
+    title: "Spring-mass system",
     description:
       "The block moves with displacement y(t); the coil visualizes the restoring element.",
     parameters: {
@@ -40,8 +49,8 @@ const modeSettings = {
       y0: ["Initial position", "y₀", "m", "", "Initial position slider"],
       v0: ["Initial velocity", "v₀", "m/s", "", "Initial velocity slider"],
     },
-    primaryLabel: "DISPLACEMENT y(t)",
-    secondaryLabel: "VELOCITY y′(t)",
+    primaryLabel: "Displacement y(t)",
+    secondaryLabel: "Velocity y′(t)",
     responseTitle: "Displacement y(t)",
     responseUnit: "m",
     responseAria: "Spring-mass displacement over time",
@@ -58,8 +67,8 @@ const modeSettings = {
       y0: ["Initial charge", "q₀", "C", "", "Initial charge slider"],
       v0: ["Initial current", "i₀", "A", "", "Initial current slider"],
     },
-    primaryLabel: "CHARGE q(t)",
-    secondaryLabel: "CURRENT i(t) ≈ Δq/Δt",
+    primaryLabel: "Charge q(t)",
+    secondaryLabel: "Current i(t) ≈ Δq/Δt",
     responseTitle: "Charge q(t)",
     responseUnit: "C",
     responseAria: "RLC circuit charge over time",
@@ -147,14 +156,29 @@ function connectRangeControls() {
   }
 }
 
+function connectExampleButtons() {
+  for (const button of exampleButtons) {
+    button.addEventListener("click", () => {
+      const values = exampleSets[button.dataset.example];
+      for (const [name, value] of Object.entries(values)) {
+        document.querySelector(`#${name}`).value = String(value);
+        document.querySelector(`#${name}-range`).value = String(value);
+      }
+      form.requestSubmit();
+    });
+  }
+}
+
 function markResponseStale() {
   if (!responsePoints.length) return;
   stopAnimation();
-  visualStatus.textContent = "RE-SOLVE";
+  solutionSummary.textContent = "";
+  solutionSummary.hidden = true;
+  visualStatus.textContent = "Solve again";
   playToggle.disabled = true;
   animationTime.disabled = true;
   resultSummary.textContent =
-    `${responsePoints.length} SAMPLES · INPUTS CHANGED — SOLVE AGAIN`;
+    `${responsePoints.length} samples; inputs changed. Solve again.`;
 }
 
 function formatMatrixValue(value) {
@@ -210,14 +234,11 @@ function renderInitialConditionResult(result) {
   initial.append(initialLabel, renderAugmentedMatrix(result.initial_augmented_matrix));
   walkthrough.append(initial);
 
-  result.row_operations.forEach((entry, index) => {
-    const stage = document.createElement("div");
-    stage.className = "matrix-stage";
-
-    const operationLabel = document.createElement("p");
-    operationLabel.className = "matrix-stage-label";
-    operationLabel.textContent = `${index + 2}. Row operation`;
-
+  const operations = document.createElement("ol");
+  operations.className = "matrix-operations";
+  operations.start = 2;
+  result.row_operations.forEach((entry) => {
+    const operationItem = document.createElement("li");
     const operation = document.createElement("code");
     operation.className = "matrix-operation";
     operation.textContent = entry.operation;
@@ -225,14 +246,14 @@ function renderInitialConditionResult(result) {
     const matrixLabel = document.createElement("p");
     matrixLabel.className = "matrix-stage-label";
     matrixLabel.textContent = "Resulting augmented matrix";
-    stage.append(
-      operationLabel,
+    operationItem.append(
       operation,
       matrixLabel,
       renderAugmentedMatrix(entry.resulting_matrix),
     );
-    walkthrough.append(stage);
+    operations.append(operationItem);
   });
+  walkthrough.append(operations);
 
   const constants = document.createElement("p");
   constants.className = "matrix-constants";
@@ -251,11 +272,12 @@ function renderSteps(steps) {
     card.className = "step-card";
 
     const title = document.createElement("h3");
-    title.textContent = `${String(index + 1).padStart(2, "0")} / ${step.title}`;
+    title.textContent = `Step ${index + 1}: ${step.title}`;
     card.append(title);
 
     if (step.explanation) {
       const explanation = document.createElement("p");
+      explanation.className = "step-explanation";
       explanation.textContent = step.explanation;
       card.append(explanation);
     }
@@ -275,6 +297,13 @@ function renderSteps(steps) {
       card.append(renderInitialConditionResult(step.result));
     } else if (step.result !== undefined && step.result !== null && step.result !== "") {
       const result = document.createElement("pre");
+      result.className = "step-result";
+      if (
+        step.title === "Verification" ||
+        step.title === "State Matrix and Eigenvalues"
+      ) {
+        result.classList.add("step-result-mono");
+      }
       result.textContent =
         typeof step.result === "string"
           ? step.result
@@ -523,7 +552,7 @@ function animationTick(now) {
     animationFrame = null;
     playToggle.textContent = "↻";
     playToggle.setAttribute("aria-label", "Replay response animation");
-    visualStatus.textContent = "COMPLETE";
+    visualStatus.textContent = "Complete";
     visualStatus.classList.remove("is-running");
     return;
   }
@@ -541,11 +570,48 @@ function startAnimation() {
   animationFrame = requestAnimationFrame(animationTick);
   playToggle.textContent = "Ⅱ";
   playToggle.setAttribute("aria-label", "Pause response animation");
-  visualStatus.textContent = "IN MOTION";
+  visualStatus.textContent = "In motion";
   visualStatus.classList.add("is-running");
 }
 
+function updateSolutionSummary(steps) {
+  const availableSteps = Array.isArray(steps) ? steps : [];
+  const classificationStep = availableSteps.find(
+    (step) =>
+      step?.title === "Damping Classification" ||
+      step?.title === "Response Classification",
+  );
+  const particularSolutionStep = availableSteps.find(
+    (step) => step?.title === "Particular Solution",
+  );
+  const classificationResult = classificationStep?.result;
+  const particularSolution = particularSolutionStep?.result;
+  const separatorIndex =
+    typeof classificationResult === "string"
+      ? classificationResult.lastIndexOf(",")
+      : -1;
+  const caseName =
+    separatorIndex < 0
+      ? ""
+      : classificationResult.slice(separatorIndex + 1).trim();
+
+  if (
+    !caseName ||
+    typeof particularSolution !== "string" ||
+    !particularSolution.trim()
+  ) {
+    solutionSummary.textContent = "";
+    solutionSummary.hidden = true;
+    return;
+  }
+
+  const capitalizedCase = `${caseName[0].toUpperCase()}${caseName.slice(1)}`;
+  solutionSummary.textContent = `${capitalizedCase}: ${particularSolution}`;
+  solutionSummary.hidden = false;
+}
+
 function prepareResponse(data, payload) {
+  stopAnimation();
   responsePoints = data.plot.points;
   animationProgress = 0;
   electronPhase = 0;
@@ -553,13 +619,14 @@ function prepareResponse(data, payload) {
   playToggle.disabled = false;
   animationTime.disabled = false;
   animationTime.value = "0";
-  visualStatus.textContent = "READY";
+  visualStatus.textContent = "Ready";
   visualStatus.classList.remove("is-running");
   document.querySelector("#timeline-start").textContent = `${formatNumber(payload.start)} s`;
   document.querySelector("#timeline-end").textContent = `${formatNumber(payload.end)} s`;
   resultSummary.textContent =
-    `${responsePoints.length} SAMPLES · ${formatNumber(payload.start)}–${formatNumber(payload.end)} S`;
+    `${responsePoints.length} samples from ${formatNumber(payload.start)} to ${formatNumber(payload.end)} s`;
 
+  updateSolutionSummary(data.steps);
   renderSteps(data.steps);
   renderPlot(responsePoints);
   resultsSection.hidden = false;
@@ -576,6 +643,7 @@ modeInputs.forEach((input) => {
 });
 
 connectRangeControls();
+connectExampleButtons();
 setMode(activeMode);
 
 form.addEventListener("submit", async (event) => {
@@ -604,8 +672,11 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
+  solutionSummary.textContent = "";
+  solutionSummary.hidden = true;
   submitButton.disabled = true;
-  submitLabel.textContent = "Calculating the response…";
+  for (const button of exampleButtons) button.disabled = true;
+  submitLabel.textContent = "Solving…";
 
   try {
     const response = await fetch("/api/solve", {
@@ -624,14 +695,15 @@ form.addEventListener("submit", async (event) => {
     showError(error instanceof Error ? error.message : "An unexpected error occurred.");
   } finally {
     submitButton.disabled = false;
-    submitLabel.textContent = "Solve the system";
+    for (const button of exampleButtons) button.disabled = false;
+    submitLabel.textContent = "Solve";
   }
 });
 
 playToggle.addEventListener("click", () => {
   if (animationFrame !== null) {
     stopAnimation();
-    visualStatus.textContent = "PAUSED";
+    visualStatus.textContent = "Paused";
     visualStatus.classList.remove("is-running");
   } else {
     startAnimation();
@@ -640,7 +712,7 @@ playToggle.addEventListener("click", () => {
 
 animationTime.addEventListener("input", () => {
   stopAnimation();
-  visualStatus.textContent = "PAUSED";
+  visualStatus.textContent = "Paused";
   visualStatus.classList.remove("is-running");
   updatePlaybackAt(Number(animationTime.value) / 1000, 0);
 });
