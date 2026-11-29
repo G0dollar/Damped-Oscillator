@@ -25,7 +25,10 @@ def get_coefficient(matrix, two_value):
     pivot = augmented[0][0]
     if pivot != 1:
         augmented[0] = [value / pivot for value in augmented[0]]
-        record(f"R1 <- R1 / {format_display_number(pivot)}")
+        divisor = format_display_number(pivot)
+        if "/" in divisor:
+            divisor = f"({divisor})"
+        record(f"R1 <- R1 / {divisor}")
 
     factor = augmented[1][0]
     if factor != 0:
@@ -46,7 +49,10 @@ def get_coefficient(matrix, two_value):
     pivot = augmented[1][1]
     if pivot != 1:
         augmented[1] = [value / pivot for value in augmented[1]]
-        record(f"R2 <- R2 / {format_display_number(pivot)}")
+        divisor = format_display_number(pivot)
+        if "/" in divisor:
+            divisor = f"({divisor})"
+        record(f"R2 <- R2 / {divisor}")
 
     factor = augmented[0][1]
     if factor != 0:

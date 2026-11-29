@@ -282,6 +282,24 @@ class TestDisplayFormatting(unittest.TestCase):
                     )
                 )
 
+    def test_rlc_row_operation_text_parenthesizes_fractional_divisor(self):
+        steps = generate_steps(2, 2, 5, 3, 4, mode="rlc")
+        initial_step = next(
+            step for step in steps if step["title"] == "Initial Conditions"
+        )
+        operations = [
+            entry["operation"]
+            for entry in initial_step["result"]["row_operations"]
+        ]
+
+        self.assertEqual(
+            operations,
+            [
+                "R2 <- R2 + (1/2) R1",
+                "R2 <- R2 / (3/2)",
+            ],
+        )
+
     def test_small_nonzero_values_use_scientific_notation(self):
         self.assertEqual(
             format_display_number(1e-26),

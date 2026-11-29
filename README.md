@@ -6,14 +6,14 @@ This math-focused application solves one homogeneous second-order differential e
 
 The initial conditions are \(y(0)=y_0\) and \(y'(0)=v_0\). The characteristic discriminant is \(D=c^2-4mk\). The classifier uses tolerance \(\epsilon=10^{-12}\max(c^2,4mk)\) when identifying critical damping. The special \(k=0\) cases are handled separately:
 
-| Case           | Condition                                             |
-| -------------- | ----------------------------------------------------- | --- | ----------------------------------- |
-| Overdamped     | \(D>\epsilon\): two distinct real roots               |
-| Critical       | \(                                                    | D   | \le\epsilon\): a repeated real root |
+| Case           | Condition |
+| -------------- | --------- |
+| Overdamped     | \(D>\epsilon\): two distinct real roots |
+| Critical       | \(\lvert D\rvert\le\epsilon\): a repeated real root |
 | Underdamped    | \(D<-\epsilon\) and \(c>0\): complex roots with decay |
-| Undamped       | \(c=0,\ k>0\): sustained oscillation                  |
-| Zero stiffness | \(k=0,\ c>0\): mechanical mode only                   |
-| Free motion    | \(c=0,\ k=0\): mechanical mode only                   |
+| Undamped       | \(c=0,\ k>0\): sustained oscillation |
+| Zero stiffness | \(k=0,\ c>0\): mechanical mode only |
+| Free motion    | \(c=0,\ k=0\): mechanical mode only |
 
 RLC mode requires \(1/C>0\), so zero stiffness and free motion are not available in that mode.
 
