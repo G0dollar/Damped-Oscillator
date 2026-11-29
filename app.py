@@ -1,9 +1,16 @@
 """Flask application for the damped-oscillator walkthrough."""
 
 import math
-from flask import Flask, jsonify, render_template, request
+import re
+from pathlib import Path
+
+from flask import Flask, jsonify, request, send_from_directory
+from oscillator.analysis import build_analysis
 from oscillator.steps import generate_steps
 from oscillator.solver import solve
+
+DIST_DIR = Path(__file__).resolve().parent / "dist"
+DEV_ORIGIN = re.compile(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$")
 
 
 REQUIRED_FIELDS = ("m", "c", "k", "y0", "v0", "start", "end", "samples")
@@ -26,9 +33,28 @@ def _finite_number(data: dict, field: str) -> float:
 def create_app() -> Flask:
     app = Flask(__name__)
 
+    @app.after_request
+    def allow_local_development_origins(response):
+        # Lets `npm run dev` (Vite, another port) talk to this API locally.
+        origin = request.headers.get("Origin", "")
+        if request.path.startswith("/api/") and DEV_ORIGIN.match(origin):
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+            response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+            response.headers["Vary"] = "Origin"
+        return response
+
     @app.get("/")
     def index():
-        return render_template("index.html")
+        # The notebook front end is built with `npm run build` into dist/.
+        if (DIST_DIR / "index.html").is_file():
+            return send_from_directory(DIST_DIR, "index.html")
+        return (
+            "<!doctype html><title>Damped oscillator</title>"
+            "<p>The notebook front end has not been built. "
+            "Run <code>npm install &amp;&amp; npm run build</code>, then reload.</p>",
+            200,
+        )
 
     @app.get("/api/health")
     def health():
@@ -101,12 +127,14 @@ def create_app() -> Flask:
 
             for index in range(samples):
                 t = start + duration * (index / (samples - 1))
-                _, y, _, _ = solve(m, c, k, y0, v0, t)
+                _, y, y1, y2 = solve(m, c, k, y0, v0, t)
                 if not math.isfinite(t) or not math.isfinite(y):
                     return jsonify({
                         "error": "These inputs produce non-finite solution values."
                     }), 422
-                points.append({"t": t, "y": y})
+                # `v` and `a` (y' and y'') are additive: the solver already
+                # computes them, the original `t`/`y` fields are unchanged.
+                points.append({"t": t, "y": y, "v": y1, "a": y2})
         except OverflowError:
             return jsonify({
                 "error": "These inputs exceed the finite numeric range."
@@ -116,7 +144,16 @@ def create_app() -> Flask:
                 "error": f"Unable to compute a finite solution: {error}"
             }), 422
 
-        return jsonify({"steps": steps, "plot": {"points": points}})
+        try:
+            analysis = build_analysis(m, c, k, y0, v0, start, end, samples)
+        except (ArithmeticError, ValueError) as error:
+            analysis = {"status": "error", "message": str(error)}
+
+        return jsonify({
+            "steps": steps,
+            "plot": {"points": points},
+            "analysis": analysis,
+        })
 
     return app
 

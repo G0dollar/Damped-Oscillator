@@ -1,0 +1,479 @@
+@import "tailwindcss";
+@import "./styles/fonts.css";
+@import "./styles/katex-lite.css";
+
+@theme {
+  --font-display: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Source Sans 3", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hand: "Caveat", "Kalam", "Bradley Hand", cursive;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-paper: #f4f0e5;
+  --color-paper-hi: #f7f4ea;
+  --color-paper-lo: #eee9dc;
+  --color-paper-edge: #e8e2d5;
+  --color-ink: #1b2231;
+  --color-ink-soft: #3a4254;
+  --color-graphite: #66645d;
+  --color-pencil: #5b5d63;
+  --color-prussian: #26466d;
+  --color-vermilion: #a5432f;
+  --color-moss: #476146;
+}
+
+:root {
+  --paper: #f4f0e5;
+  --paper-hi: #f7f4ea;
+  --paper-lo: #eee9dc;
+  --paper-edge: #e8e2d5;
+  --ink: #1b2231;
+  --ink-soft: #3a4254;
+  --graphite: #66645d;
+  --rule: rgba(27, 34, 49, 0.3);
+  --rule-soft: rgba(27, 34, 49, 0.14);
+  --grid: rgba(70, 98, 132, 0.17);
+  --grid-fine: rgba(70, 98, 132, 0.075);
+  --prussian: #26466d;
+  --vermilion: #a5432f;
+  --moss: #476146;
+  --desk: #c9c3b3;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background-color: var(--desk);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ------------------------------------------------------------------ desk */
+.desk {
+  min-height: 100vh;
+  background-color: var(--desk);
+  background-image:
+    radial-gradient(1400px 900px at 50% -10%, rgba(255, 255, 255, 0.28), transparent 62%),
+    radial-gradient(1200px 800px at 50% 110%, rgba(60, 50, 30, 0.2), transparent 60%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='n' color-interpolation-filters='sRGB' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.25  0 0 0 0 0.22  0 0 0 0 0.16  0 0 0 0.9 -0.32'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-attachment: fixed, fixed, scroll;
+}
+
+/* ----------------------------------------------------------------- paper */
+.sheet {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--paper);
+  background-image:
+    /* soft light from the upper left */
+    radial-gradient(1300px 760px at 8% -4%, rgba(255, 253, 244, 0.7), transparent 62%),
+    /* warmer, slightly darker fall-off towards the lower right */
+    radial-gradient(1100px 800px at 98% 102%, rgba(196, 184, 150, 0.2), transparent 66%),
+    /* barely-there tonal drift across the sheet */
+    linear-gradient(172deg, rgba(247, 244, 234, 0.9) 0%, rgba(244, 240, 229, 0) 38%, rgba(232, 226, 213, 0.25) 100%),
+    /* fine paper fibres: horizontally stretched noise, very large tile so it never reads as a pattern */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='1100'><filter id='f' color-interpolation-filters='sRGB' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.012 0.55' numOctaves='2' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.36  0 0 0 0 0.24  0 0 0 1.6 -0.62'/></filter><rect width='100%25' height='100%25' filter='url(%23f)' opacity='0.07'/></svg>"),
+    /* grain */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='g' color-interpolation-filters='sRGB' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='11' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.31  0 0 0 0 0.2  0 0 0 1.5 -0.55'/></filter><rect width='100%25' height='100%25' filter='url(%23g)' opacity='0.1'/></svg>");
+  /* lower sheets of the stack peek out at the page edge, then the soft cast shadow */
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.65) inset,
+    0 0 0 1px rgba(90, 76, 48, 0.12),
+    3px 4px 0 0 #e9e4d6,
+    3px 4px 0 1px rgba(90, 76, 48, 0.1),
+    6px 8px 0 0 #dfd9c8,
+    6px 8px 0 1px rgba(90, 76, 48, 0.1),
+    8px 14px 30px -8px rgba(50, 40, 20, 0.34),
+    10px 40px 80px -30px rgba(40, 30, 10, 0.35);
+}
+
+/* inner page shading: binding fold on the left, soft edge falloff all round */
+.sheet-shade {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(90deg, rgba(70, 55, 25, 0.16), rgba(70, 55, 25, 0.04) 22px, transparent 64px),
+    linear-gradient(270deg, rgba(70, 55, 25, 0.07), transparent 28px),
+    linear-gradient(180deg, rgba(70, 55, 25, 0.06), transparent 22px),
+    linear-gradient(0deg, rgba(70, 55, 25, 0.08), transparent 30px);
+  box-shadow: inset 0 0 40px rgba(110, 90, 50, 0.07);
+}
+
+/* graph paper: used only for figures and laboratory areas */
+.graphpaper {
+  background-color: rgba(247, 244, 234, 0.35);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(var(--grid-fine) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-fine) 1px, transparent 1px);
+  background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+  background-position: -1px -1px;
+  box-shadow: inset 0 0 0 1px var(--rule-soft), inset 0 0 28px rgba(110, 90, 50, 0.08);
+}
+
+/* ------------------------------------------------------------ typography */
+.font-display {
+  font-family: var(--font-display);
+}
+.font-hand {
+  font-family: var(--font-hand);
+}
+.eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.prose-body {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink-soft);
+  hyphens: auto;
+}
+.small-caption {
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--graphite);
+}
+
+/* ink and pencil */
+.ink {
+  color: var(--ink);
+}
+.pencil {
+  color: #55575d;
+  font-family: var(--font-hand);
+  font-weight: 500;
+  line-height: 1.08;
+  filter: url(#pencil-rough);
+  letter-spacing: 0.01em;
+}
+.rule {
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left center;
+}
+.rule-double {
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule-soft);
+  height: 5px;
+}
+
+/* ------------------------------------------------------------ KaTeX bits */
+.katex {
+  font-size: 1.08em;
+  color: var(--ink);
+}
+.katex-display {
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+  -webkit-overflow-scrolling: touch;
+}
+.katex-display > .katex {
+  max-width: 100%;
+}
+.tex-inline .katex {
+  font-size: 1em;
+}
+.tex-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.tex-scroll::-webkit-scrollbar {
+  height: 4px;
+}
+.tex-scroll::-webkit-scrollbar-thumb {
+  background: var(--rule);
+}
+
+/* ------------------------------------------------------------- controls */
+.ink-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.85rem 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--paper-hi);
+  background: linear-gradient(180deg, #232c3f, #171d2b);
+  border: 1px solid #0f1420;
+  border-radius: 1px;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset, 0 1px 1px rgba(20, 15, 5, 0.4), 0 8px 14px -8px rgba(20, 20, 40, 0.55);
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+  cursor: pointer;
+}
+.ink-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 2px 2px rgba(20, 15, 5, 0.35), 0 12px 18px -8px rgba(20, 20, 40, 0.6);
+}
+.ink-button:active {
+  transform: translateY(0);
+}
+
+.pen-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(247, 244, 234, 0.6);
+  border: 1px solid var(--rule);
+  border-radius: 1px;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.pen-button:hover {
+  background: var(--ink);
+  color: var(--paper-hi);
+  border-color: var(--ink);
+}
+.pen-button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper-hi);
+  border-color: var(--ink);
+}
+.pen-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+:where(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--prussian);
+  outline-offset: 2px;
+}
+
+/* measurement field */
+.measure-field {
+  width: 7.2rem;
+  padding: 0.25rem 0.4rem 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 1.02rem;
+  font-weight: 500;
+  text-align: right;
+  color: var(--ink);
+  background: rgba(255, 255, 250, 0.45);
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  box-shadow: inset 0 1px 2px rgba(60, 50, 20, 0.1);
+  font-variant-numeric: tabular-nums;
+}
+.measure-field[aria-invalid="true"] {
+  border-bottom-color: var(--vermilion);
+  background: rgba(165, 67, 47, 0.07);
+}
+
+/* instrument-scale slider */
+.scale-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+}
+.scale-slider::-webkit-slider-runnable-track {
+  height: 26px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(27, 34, 49, 0.55) 0 1px, transparent 1px 10%) bottom / calc(100% - 1px) 7px no-repeat,
+    repeating-linear-gradient(90deg, rgba(27, 34, 49, 0.28) 0 1px, transparent 1px 2%) bottom / calc(100% - 1px) 4px no-repeat;
+}
+.scale-slider::-moz-range-track {
+  height: 26px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(27, 34, 49, 0.55) 0 1px, transparent 1px 10%) bottom / calc(100% - 1px) 7px no-repeat,
+    repeating-linear-gradient(90deg, rgba(27, 34, 49, 0.28) 0 1px, transparent 1px 2%) bottom / calc(100% - 1px) 4px no-repeat;
+}
+.scale-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 20px;
+  margin-top: 0;
+  background: linear-gradient(90deg, var(--vermilion) 0 40%, #7f3322 40% 60%, var(--vermilion) 60%);
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  border: 0;
+}
+.scale-slider::-moz-range-thumb {
+  width: 11px;
+  height: 20px;
+  background: var(--vermilion);
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  border: 0;
+  border-radius: 0;
+}
+.scale-slider:focus-visible {
+  outline: 2px solid var(--prussian);
+  outline-offset: 3px;
+}
+
+/* timeline */
+.timeline {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: ew-resize;
+  margin: 0;
+}
+.timeline::-webkit-slider-runnable-track {
+  height: 22px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 9px / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(27, 34, 49, 0.6) 0 1px, transparent 1px 10%) 0 9px / calc(100% - 1px) 9px no-repeat;
+}
+.timeline::-moz-range-track {
+  height: 22px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 9px / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, rgba(27, 34, 49, 0.6) 0 1px, transparent 1px 10%) 0 9px / calc(100% - 1px) 9px no-repeat;
+}
+.timeline::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 9px;
+  height: 20px;
+  background: var(--prussian);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+  border: 0;
+}
+.timeline::-moz-range-thumb {
+  width: 9px;
+  height: 20px;
+  background: var(--prussian);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+  border: 0;
+  border-radius: 0;
+}
+
+/* SVG drawing helpers */
+.draft {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.draft-thin {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.draft-dash {
+  fill: none;
+  stroke: var(--prussian);
+  stroke-width: 0.9;
+  stroke-dasharray: 6 4;
+}
+.draft-label {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  fill: var(--ink);
+}
+.draft-note {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: var(--graphite);
+  font-weight: 600;
+}
+.draft-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--ink);
+}
+
+/* tabs */
+.paper-tab {
+  position: relative;
+  display: block;
+  text-align: left;
+  border: 1px solid rgba(70, 55, 25, 0.22);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  cursor: pointer;
+  box-shadow: 1px 2px 3px rgba(50, 40, 20, 0.22);
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 220ms ease;
+}
+
+.details-marker::-webkit-details-marker {
+  display: none;
+}
+
+/* subtle scrollbar for horizontally scrolling math */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(27, 34, 49, 0.3) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+@media print {
+  .desk {
+    background: white;
+  }
+}
+
+/* plotly overrides: keep chart typography in the notebook voice */
+.js-plotly-plot .plotly .main-svg {
+  overflow: visible !important;
+}
+.js-plotly-plot .hoverlayer .hovertext path {
+  stroke-width: 1px !important;
+}
+
+@media (max-width: 600px) {
+  .svg-values,
+  .svg-minor {
+    display: none;
+  }
+}
