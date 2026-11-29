@@ -15,7 +15,7 @@ def get_coefficient(matrix, two_value):
         operations.append(operation)
         history.append([row[:] for row in augmented])
 
-    if abs(augmented[1][0]) > abs(augmented[0][0]):
+    if abs(augmented[0][0]) <= 1e-12:
         augmented[0], augmented[1] = augmented[1], augmented[0]
         record("R1 <-> R2")
 

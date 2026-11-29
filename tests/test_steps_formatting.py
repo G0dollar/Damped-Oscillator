@@ -282,6 +282,20 @@ class TestDisplayFormatting(unittest.TestCase):
                     )
                 )
 
+    def test_critical_case_does_not_swap_a_nonzero_first_pivot(self):
+        steps = generate_steps(1, 6, 9, 3, 4)
+        initial_step = next(
+            step for step in steps if step["title"] == "Initial Conditions"
+        )
+        result = initial_step["result"]
+        operations = [
+            entry["operation"] for entry in result["row_operations"]
+        ]
+
+        self.assertFalse(any("<->" in operation for operation in operations))
+        self.assertEqual(result["constants"]["C1"], 3)
+        self.assertEqual(result["constants"]["C2"], 13)
+
     def test_rlc_row_operation_text_parenthesizes_fractional_divisor(self):
         steps = generate_steps(2, 2, 5, 3, 4, mode="rlc")
         initial_step = next(
