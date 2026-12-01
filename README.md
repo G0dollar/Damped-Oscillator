@@ -6,6 +6,24 @@ inside an interactive, paper-and-ink research notebook.
 The mathematics is done entirely by the Python engine (`oscillator/`). The front end never solves anything:
 it requests `POST /api/solve`, typesets what comes back, and draws it.
 
+## Screenshots
+
+The notebook cover introduces the two physical interpretations of the equation:
+
+![Notebook cover showing the oscillator equation](./docs/images/notebook-cover-cropped.jpg)
+
+Inside, the system page compares the mechanical and electrical models:
+
+![System page with the equation, mass-spring-damper, and RLC circuit](./docs/images/system-page.jpg)
+
+The parameter page shows solver-generated curves for the four damping regimes:
+
+![Experimental damping presets with their response curves](./docs/images/parameter-presets.jpg)
+
+Parameter values can be entered directly or adjusted with the sliders:
+
+![Parameter table with editable values and sliders](./docs/images/parameter-controls.jpg)
+
 ## Architecture
 
 ```
